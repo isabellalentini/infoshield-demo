@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A clickable prototype of a Verify button for short-video feeds. Team 4, IE Challenge 2026.">
+<meta property="og:title" content="InfoShield Verify">
+<meta property="og:description" content="Question the content, protect their minds. Team 4, IE Challenge 2026.">
+<style>
+  :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+</style>
+<title>InfoShield Verify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+
+<style>
+/* Layout: one vertical column. Masthead, phone, step control. Nothing beside the phone. */
+:root{
+  --brand:#151f6b;
+  --brand-2:#27349b;
+  --brand-ink:#ffffff;
+  --accent:#2b3bb5;
+  --sky:#dde7ff;
+  --paper:#f7f7f4;
+  --card:#ffffff;
+  --card-2:#f1f1ed;
+  --ink:#15171d;
+  --ink-soft:#5c6173;
+  --line:#e3e3dd;
+  --ok:#17684a;
+  --ok-bg:#e3f2ea;
+  --warn:#8a5a06;
+  --warn-bg:#fbeedb;
+  --bad:#9e2f24;
+  --bad-bg:#fae7e4;
+  --ai:#4b2c8f;
+  --ai-bg:#ece5fa;
+  --screen:#0c0d11;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --brand:#1b2585;--brand-2:#3a49c4;--brand-ink:#ffffff;--accent:#9bacff;--sky:#1a2252;
+    --paper:#0f1116;--card:#171a22;--card-2:#1e212b;--ink:#edeff5;--ink-soft:#9ea4b8;--line:#2a2e3a;
+    --ok:#6fd3a4;--ok-bg:#15301f;--warn:#e9b45e;--warn-bg:#352709;--bad:#f08e81;--bad-bg:#3a1613;
+    --ai:#c0aaf5;--ai-bg:#241a3d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --brand:#1b2585;--brand-2:#3a49c4;--brand-ink:#ffffff;--accent:#9bacff;--sky:#1a2252;
+  --paper:#0f1116;--card:#171a22;--card-2:#1e212b;--ink:#edeff5;--ink-soft:#9ea4b8;--line:#2a2e3a;
+  --ok:#6fd3a4;--ok-bg:#15301f;--warn:#e9b45e;--warn-bg:#352709;--bad:#f08e81;--bad-bg:#3a1613;
+  --ai:#c0aaf5;--ai-bg:#241a3d;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+.col{
+  max-width:470px;margin:0 auto;min-height:100%;
+  display:flex;flex-direction:column;align-items:center;gap:13px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 20px;
+}
+
+/* ===== masthead ===== */
+.mast{display:flex;align-items:center;gap:9px;width:100%;justify-content:center}
+.mark{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:-.02em}
+.mark .tick{width:19px;height:19px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+.mark .tick svg{width:11px;height:11px}
+.mast .sep{width:1px;height:14px;background:var(--line)}
+.mast .meta{font-size:11.5px;color:var(--ink-soft)}
+
+/* ===== phone ===== */
+.phone{
+  height:min(900px,calc(100vh - 168px));aspect-ratio:9/19.3;
+  width:auto;max-width:100%;
+  background:var(--screen);color:#fff;
+  border-radius:36px;border:8px solid #1c1d22;box-shadow:0 22px 54px rgba(10,12,30,.3);
+  position:relative;overflow:hidden;isolation:isolate;flex:none;
+}
+@media (max-width:520px),(max-height:640px){
+  .phone{height:auto;width:100%;max-width:420px;aspect-ratio:9/19.3}
+}
+
+.statusbar{position:absolute;inset:0 0 auto;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;font-size:11px;font-weight:600;color:rgba(255,255,255,.66);z-index:6;pointer-events:none}
+.topbar{position:absolute;top:32px;left:0;right:0;height:30px;display:flex;align-items:center;justify-content:center;z-index:6}
+.tabs{display:flex;gap:17px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.66);pointer-events:none}
+.tabs .on{color:#fff;position:relative}
+.tabs .on::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:2px;background:#fff;border-radius:2px}
+.shieldChip{position:absolute;right:11px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 9px 3px 6px;font-size:11.5px;font-weight:700;color:#fff}
+.shieldChip svg{width:12px;height:12px;fill:#fff}
+
+.feed{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.slide{height:100%;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 16px}
+.art{position:absolute;inset:0;z-index:0}
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:transparent;border:0}
+.shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.12) 26%,rgba(0,0,0,.12) 40%,rgba(0,0,0,.82) 100%)}
+
+/* ===== the videos: silent looping scenes, drawn in code, one per post ===== */
+/* Scenes are drawn in a fixed 400 x 858 space and scaled to whatever size the phone renders at. */
+.sc{position:absolute;top:0;left:0;width:400px;height:858px;transform-origin:top left;transform:scale(var(--k,1));z-index:3;pointer-events:none;color:#fff}
+.sc *{animation-play-state:paused}
+.slide.live .sc *{animation-play-state:running}
+/* The on-screen title sits in the UI layer, not the scaled scene, so it always clears the sources pill. */
+.scTitle{position:absolute;top:107px;left:15px;right:68px;z-index:3;font-family:var(--display);font-weight:700;font-size:16px;line-height:1.2;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7);pointer-events:none}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+
+/* 1. the ADHD symptom list */
+.sc-adhd .fig{position:absolute;left:16px;bottom:240px;width:118px;animation:bob 3.6s ease-in-out infinite alternate}
+.sc-adhd .head{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.17);margin:0 auto 7px}
+.sc-adhd .torso{height:98px;border-radius:46px 46px 0 0;background:rgba(255,255,255,.17)}
+.sc-adhd .card{position:absolute;right:14px;max-width:198px;background:rgba(255,255,255,.95);color:#20102e;border-radius:9px;padding:7px 10px;font-size:11.5px;font-weight:700;line-height:1.26;box-shadow:0 5px 16px rgba(0,0,0,.35);opacity:0;animation:cardCycle 13s linear infinite}
+@keyframes cardCycle{
+  0%{opacity:0;transform:translateY(16px) scale(.94)}
+  4%{opacity:1;transform:translateY(0) scale(1)}
+  52%{opacity:1;transform:translateY(0) scale(1)}
+  58%{opacity:0;transform:translateY(-12px) scale(.98)}
+  100%{opacity:0;transform:translateY(16px) scale(.94)}
+}
+.sc-adhd .big{position:absolute;left:16px;right:16px;top:46%;text-align:center;font-family:var(--display);font-weight:700;font-size:29px;opacity:0;animation:bigCycle 13s linear infinite;text-shadow:0 3px 16px rgba(0,0,0,.65)}
+@keyframes bigCycle{0%,79%{opacity:0;transform:scale(.9)}84%{opacity:1;transform:scale(1)}96%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+
+/* 2. the dog and the ham */
+.sc-dog .dog{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:152px;height:160px}
+.sc-dog .dhead{position:absolute;inset:34px 12px 0;background:rgba(255,255,255,.2);border-radius:48% 48% 44% 44%}
+.sc-dog .ear{position:absolute;top:2px;width:36px;height:58px;background:rgba(255,255,255,.2);border-radius:62% 62% 38% 38%}
+.sc-dog .ear.l{left:8px;transform-origin:50% 92%;animation:earL 2.8s ease-in-out infinite}
+.sc-dog .ear.r{right:8px;transform-origin:50% 92%;animation:earR 2.8s ease-in-out infinite}
+@keyframes earL{0%,52%{transform:rotate(18deg)}60%,80%{transform:rotate(-13deg)}100%{transform:rotate(18deg)}}
+@keyframes earR{0%,52%{transform:rotate(-18deg)}60%,80%{transform:rotate(13deg)}100%{transform:rotate(-18deg)}}
+.sc-dog .eye{position:absolute;top:84px;width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.85);animation:eyePop 2.8s ease-in-out infinite}
+.sc-dog .eye.l{left:42px}
+.sc-dog .eye.r{right:42px}
+@keyframes eyePop{0%,52%{transform:scale(1)}64%{transform:scale(1.5)}100%{transform:scale(1)}}
+.sc-dog .snout{position:absolute;left:50%;top:108px;transform:translateX(-50%);width:46px;height:30px;border-radius:50%;background:rgba(255,255,255,.3)}
+.sc-dog .pack{position:absolute;right:28px;top:32%;width:54px;height:40px;border-radius:5px;background:rgba(255,255,255,.26);border:2px dashed rgba(255,255,255,.55);animation:shake 2.8s ease-in-out infinite}
+@keyframes shake{0%,50%{transform:rotate(0)}56%{transform:rotate(-10deg)}62%{transform:rotate(10deg)}68%{transform:rotate(-7deg)}74%,100%{transform:rotate(0)}}
+
+/* 3. the night skincare routine */
+.sc-skin .shelf{position:absolute;left:0;right:0;bottom:300px;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:0 90px 0 20px}
+.sc-skin .bot{width:30px;border-radius:5px 5px 3px 3px;position:relative;animation:lightUp 11s linear infinite;background:rgba(255,255,255,.18)}
+.sc-skin .bot::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-9px;width:13px;height:10px;border-radius:2px;background:rgba(255,255,255,.32)}
+@keyframes lightUp{
+  0%,2%{opacity:.4;background:rgba(255,255,255,.18);transform:translateY(0)}
+  7%{opacity:1;background:rgba(255,255,255,.6);transform:translateY(-9px)}
+  18%{opacity:1;background:rgba(255,255,255,.55);transform:translateY(0)}
+  24%,100%{opacity:.4;background:rgba(255,255,255,.18);transform:translateY(0)}
+}
+.sc-skin .stepName{position:absolute;left:16px;right:84px;top:190px;height:30px;font-family:var(--display);font-size:22px;font-weight:700;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.sc-skin .stepName span{position:absolute;left:0;right:0;opacity:0;animation:nameCycle 11s linear infinite}
+@keyframes nameCycle{0%,1%{opacity:0;transform:translateY(8px)}5%{opacity:1;transform:none}17%{opacity:1;transform:none}21%,100%{opacity:0;transform:translateY(-8px)}}
+.sc-skin .step{position:absolute;left:16px;top:230px;font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.85;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+
+/* 4. the energy drink and the grades */
+.sc-energy .can{position:absolute;left:30px;bottom:290px;width:54px;height:114px;border-radius:9px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.42);animation:bob 3s ease-in-out infinite alternate}
+.sc-energy .can::after{content:"";position:absolute;left:8px;right:8px;top:28px;height:26px;border-radius:4px;background:rgba(255,255,255,.32)}
+.sc-energy .chart{position:absolute;right:92px;bottom:290px;display:flex;align-items:flex-end;gap:18px;height:150px}
+.sc-energy .barc{display:flex;flex-direction:column;align-items:center;gap:7px}
+.sc-energy .bb{width:34px;border-radius:5px 5px 0 0;background:rgba(255,255,255,.4)}
+.sc-energy .bb.a{height:62px}
+.sc-energy .bb.b{height:0;background:rgba(255,255,255,.88);animation:grow 6s ease-out infinite}
+@keyframes grow{0%{height:0}35%{height:120px}85%{height:120px}100%{height:0}}
+.sc-energy .bl{font-size:11.5px;font-weight:700;opacity:.9;font-variant-numeric:tabular-nums}
+
+/* 5. the panic attack explainer */
+.sc-psy .ring{position:absolute;left:50%;top:37%;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.55);animation:breathe 8s ease-in-out infinite}
+.sc-psy .ring::after{content:"";position:absolute;inset:15px;border-radius:50%;background:rgba(255,255,255,.14)}
+@keyframes breathe{0%{transform:scale(.76)}50%{transform:scale(1.18)}100%{transform:scale(.76)}}
+.sc-psy .bl{position:absolute;left:16px;right:16px;top:calc(37% + 78px);height:18px;text-align:center;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.sc-psy .bl span{position:absolute;left:0;right:0;opacity:0}
+.sc-psy .bl .i{animation:txtA 8s ease-in-out infinite}
+.sc-psy .bl .o{animation:txtB 8s ease-in-out infinite}
+@keyframes txtA{0%,42%{opacity:.9}48%,100%{opacity:0}}
+@keyframes txtB{0%,42%{opacity:0}48%,92%{opacity:.9}100%{opacity:0}}
+.sc-psy .curve{position:absolute;left:20px;right:92px;bottom:270px;height:88px}
+.sc-psy .cline{stroke-dasharray:330;stroke-dashoffset:330;animation:draw 8s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:330}45%{stroke-dashoffset:0}85%{stroke-dashoffset:0}100%{stroke-dashoffset:330}}
+.sc-psy .peak{position:absolute;left:28%;bottom:372px;font-size:11px;font-weight:700;background:rgba(255,255,255,.22);border-radius:6px;padding:3px 8px;opacity:0;animation:peakIn 8s ease-in-out infinite}
+@keyframes peakIn{0%,30%{opacity:0}38%,86%{opacity:1}100%{opacity:0}}
+.sc-psy .axis{position:absolute;left:20px;right:92px;bottom:253px;display:flex;justify-content:space-between;font-size:10px;opacity:.6;font-weight:600}
+.scrub{position:absolute;left:13px;right:13px;bottom:8px;height:2px;background:rgba(255,255,255,.22);border-radius:2px;z-index:4}
+.scrub i{display:block;height:100%;background:rgba(255,255,255,.85);border-radius:2px}
+
+.caption{position:relative;z-index:4;padding:0 78px 11px 15px;display:flex;flex-direction:column;gap:5px}
+.handle{font-weight:700;font-size:15px}
+.capText{font-size:13.5px;color:rgba(255,255,255,.9);line-height:1.4}
+.tags{font-size:12.5px;color:rgba(255,255,255,.62)}
+
+.pill{position:absolute;top:72px;left:13px;right:62px;z-index:5;display:flex;align-items:center;gap:7px;background:rgba(10,12,30,.74);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:6px 12px 6px 9px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left}
+.pill .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.pill span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill.is-strong .dot{background:#4bd395}
+.pill.is-weak .dot,.pill.is-disputed .dot{background:#f0b35a}
+.pill.is-none .dot{background:rgba(255,255,255,.5)}
+
+.rail{position:absolute;right:9px;bottom:48px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:16px}
+.railBtn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.railBtn .ico{width:40px;height:40px;display:grid;place-items:center}
+.railBtn svg{width:30px;height:30px;fill:#fff}
+.verify .ico{border-radius:50%;background:rgba(255,255,255,.14);border:1.6px solid rgba(255,255,255,.5);transition:transform .18s ease,background .18s ease}
+.verify svg{width:22px;height:22px}
+.verify.is-strong .ico{background:var(--brand-2);border-color:#fff}
+.verify.is-weak .ico,.verify.is-disputed .ico{background:rgba(240,179,90,.26);border-color:#f0b35a}
+.verify:active .ico{transform:scale(.9)}
+.verify.pulse .ico{animation:pulse 1.5s ease-in-out 3}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 8px rgba(255,255,255,.22)}}
+
+/* ===== sheet ===== */
+.scrim{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.48);opacity:0;pointer-events:none;transition:opacity .22s ease}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;inset:auto 0 0;z-index:8;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;max-height:88%;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .26s cubic-bezier(.3,.8,.4,1);box-shadow:0 -12px 32px rgba(0,0,0,.32)}
+.sheet.open{transform:translateY(0)}
+.sheetTop{padding:9px 15px 11px;border-bottom:1px solid var(--line);flex:none}
+.grab{width:36px;height:4px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheetTitle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheetTitle h3{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheetTitle button{font-size:12.5px;color:var(--ink-soft);font-weight:600;flex:none}
+.sheetBody{overflow-y:auto;padding:13px 15px 18px;display:flex;flex-direction:column;gap:12px;font-size:13.5px}
+
+.status{display:flex;gap:9px;align-items:flex-start;border-radius:11px;padding:10px 11px;line-height:1.42;font-size:12.5px}
+.status .vi{width:19px;height:19px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:1px}
+.status b{display:block;font-family:var(--display);font-size:13px;margin-bottom:2px}
+.status.strong{background:var(--ok-bg);color:var(--ok)} .status.strong .vi{background:var(--ok);color:var(--ok-bg)}
+.status.weak,.status.disputed{background:var(--warn-bg);color:var(--warn)} .status.weak .vi,.status.disputed .vi{background:var(--warn);color:var(--warn-bg)}
+.status.none,.status.na{background:var(--card-2);color:var(--ink-soft)} .status.none .vi,.status.na .vi{background:var(--ink-soft);color:var(--card)}
+
+.sum{background:var(--ai-bg);border-radius:11px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+.sum .lab{display:flex;align-items:center;gap:6px;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ai);font-weight:700}
+.sum .lab svg{width:12px;height:12px;fill:var(--ai)}
+.sum p{font-size:13px;line-height:1.48;color:var(--ink)}
+.sum .foot{font-size:11px;color:var(--ai);opacity:.85}
+
+.claimBox{background:var(--card-2);border-radius:10px;padding:9px 11px}
+.lab{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin-bottom:4px}
+.claimBox p{font-size:13px;line-height:1.42}
+
+.who{display:flex;gap:7px;flex-wrap:wrap}
+.whoChip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:11.5px;font-weight:600;background:var(--card-2)}
+.whoChip .n{font-family:var(--display);font-size:14px;font-variant-numeric:tabular-nums}
+.whoChip.pro{color:var(--ok)} .whoChip.teach{color:var(--accent)} .whoChip.user{color:var(--ink-soft)}
+
+.srcList{display:flex;flex-direction:column;gap:9px}
+.src{display:flex;gap:9px;align-items:flex-start;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.src:last-child{border-bottom:0;padding-bottom:0}
+.src .av{width:25px;height:25px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:10px;font-weight:700;font-family:var(--display)}
+.av.pro{background:var(--ok-bg);color:var(--ok)} .av.teach{background:var(--sky);color:var(--accent)} .av.user{background:var(--card-2);color:var(--ink-soft)}
+.src .b{min-width:0;flex:1}
+.src .t{font-weight:600;font-size:13px;line-height:1.34;overflow-wrap:anywhere}
+.src .m{font-size:11px;color:var(--ink-soft);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 7px;align-items:center}
+.badge{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:1px 5px}
+.badge.pro{background:var(--ok-bg);color:var(--ok)}
+.badge.teach{background:var(--sky);color:var(--accent)}
+.badge.user{background:var(--card-2);color:var(--ink-soft)}
+.badge.against,.badge.discount{background:var(--bad-bg);color:var(--bad)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+
+.btn{width:100%;background:var(--brand);color:var(--brand-ink);border-radius:10px;padding:11px;font-weight:600;font-size:13px;font-family:var(--display);text-align:center}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.addForm{display:flex;flex-direction:column;gap:9px}
+.addForm label{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;display:block;margin-bottom:4px}
+.addForm input,.addForm select{width:100%;border:1px solid var(--line);background:var(--card-2);color:var(--ink);border-radius:9px;padding:10px;font-size:13px;font-family:var(--body)}
+.timer{font-size:11.5px;color:var(--ink-soft);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+
+.check{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.42}
+.check .k{width:17px;height:17px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:10px;font-weight:700;margin-top:1px;background:var(--ok-bg);color:var(--ok)}
+.check.x .k{background:var(--bad-bg);color:var(--bad)}
+.check .k svg{width:9px;height:9px}
+
+.reward{background:var(--brand);color:#fff;border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:7px}
+.reward h4{font-family:var(--display);font-size:15px;margin:0}
+.reward p{font-size:12.5px;opacity:.88;line-height:1.45}
+.rstats{display:flex;gap:16px;margin-top:3px}
+.rstat .n{font-family:var(--display);font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.rstat .l{font-size:10.5px;opacity:.75;margin-top:3px}
+
+.note{font-size:11.5px;color:var(--ink-soft);line-height:1.45}
+.sect{display:flex;flex-direction:column;gap:9px}
+.sect h4{font-family:var(--display);font-size:13.5px;margin:0}
+.ol{display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.ol li{list-style:none;display:grid;grid-template-columns:19px minmax(0,1fr);gap:10px;font-size:12.5px;line-height:1.45}
+.ol li::before{counter-increment:s;content:counter(s);font-family:var(--display);font-weight:700;font-size:10.5px;color:var(--accent);background:var(--sky);border-radius:5px;height:18px;display:grid;place-items:center}
+.ol{padding:0;margin:0}
+.warnBox{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 11px;font-size:12px;line-height:1.45}
+.warnBox b{font-family:var(--display)}
+
+.toast{position:absolute;left:13px;right:13px;bottom:20px;z-index:9;background:var(--brand);color:#fff;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.4;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ===== controls ===== */
+.controls{width:100%;max-width:420px;display:flex;flex-direction:column;gap:9px}
+.stepbar{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 9px}
+.nav{height:30px;border-radius:8px;background:var(--card-2);display:grid;place-items:center;font-size:15px;font-weight:700;color:var(--ink-soft)}
+.nav:hover{background:var(--sky);color:var(--accent)}
+.nav[disabled]{opacity:.35;cursor:default}
+.stepTxt{text-align:center;min-width:0}
+.stepTxt .n{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.stepTxt .t{font-family:var(--display);font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:5px;justify-content:center}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line);cursor:pointer;transition:background .15s ease,transform .15s ease}
+.dots i.on{background:var(--brand-2);transform:scale(1.35)}
+.switchRow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.switchRow .lbl{font-size:13px;font-weight:600;font-family:var(--display)}
+.switchRow .sub{font-size:11px;color:var(--ink-soft)}
+.sw{width:44px;height:25px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s ease}
+.sw i{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s ease}
+.sw[aria-pressed="true"]{background:var(--brand-2)}
+.sw[aria-pressed="true"] i{transform:translateX(19px)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="col">
+
+  <div class="mast">
+    <div class="mark">
+      <span class="tick"><svg viewBox="0 0 16 16"><path d="M2 8.4l4 4L14 3.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      InfoShield
+    </div>
+    <span class="sep"></span>
+    <span class="meta">Team 4 &middot; IE Challenge 2026</span>
+  </div>
+
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span>Madrid</span></div>
+    <div class="topbar">
+      <div class="tabs"><span>Siguiendo</span><span class="on">Para ti</span></div>
+      <button class="shieldChip" id="shieldChip" aria-label="Your shield">
+        <svg viewBox="0 0 16 16"><path d="M8 1l6 2.2v4.3c0 3.6-2.4 6.6-6 7.5-3.6-.9-6-3.9-6-7.5V3.2L8 1z"/></svg>12
+      </button>
+    </div>
+    <div class="feed" id="feed"></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet">
+      <div class="sheetTop">
+        <div class="grab"></div>
+        <div class="sheetTitle"><h3 id="sheetTitle">Sources</h3><button id="sheetClose">Close</button></div>
+      </div>
+      <div class="sheetBody" id="sheetBody"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="controls">
+    <div class="stepbar">
+      <button class="nav" id="prev" aria-label="Previous step">&lsaquo;</button>
+      <div class="stepTxt"><div class="n" id="stepN">Step 1 of 8</div><div class="t" id="stepT">The feed as it is today</div></div>
+      <button class="nav" id="next" aria-label="Next step">&rsaquo;</button>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="switchRow">
+      <div><div class="lbl">InfoShield</div><div class="sub" id="swSub">Off: the feed as it is today</div></div>
+      <button class="sw" id="sw" aria-pressed="false" aria-label="Turn InfoShield on"><i></i></button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var VIDEOS = [
+  {
+    id:"adhd", handle:"@mentescuriosas", caption:"6 señales de que tienes TDAH y no lo sabes 🧠",
+    tags:"#tdah #saludmental #parati", likes:212000, comments:3148, shares:9600, scrub:64,
+    art:"linear-gradient(155deg,#5b2a6e 0%,#2a1540 55%,#120b1e 100%)",
+    state:"weak", posted:"Posted 6h ago",
+    reach:"Reach limited. The model read a health claim here and only 2 sources are attached, neither from a professional. The video is live and anyone can search it, but it is not being recommended.",
+    claim:"Six everyday habits (losing your keys, talking fast, a messy room) are signs of ADHD.",
+    statusTitle:"Backed, but weakly",
+    statusText:"Two sources, neither from a health professional, and one is another TikTok.",
+    summary:null,
+    noSummary:"Too few sources to summarise. We do not generate a summary under three, because two links can be made to say anything.",
+    who:{pro:0,teach:0,user:2},
+    sources:[
+      {t:"Vídeo de @psicotips: 'TDAH en adultos'", host:"tiktok.com", by:"@laura_02", role:"user", flag:"discount", flagText:"social post, weight 0"},
+      {t:"10 síntomas del TDAH que nadie te cuenta", host:"saludnatural.blog", by:"@kev1n", role:"user"}
+    ]
+  },
+  {
+    id:"dog", handle:"@nicoo", caption:"mi perro cuando oye el sobre de jamón 🐶",
+    tags:"#perros #fyp", likes:189000, comments:812, shares:14200, scrub:31,
+    art:"linear-gradient(155deg,#2f6b55 0%,#17352c 55%,#0b1a15 100%)",
+    state:"na", posted:"Posted 2h ago",
+    reach:"Recommended normally. The model found no checkable claim, so Verify never appears and nothing about this video changes.",
+    claim:null,
+    statusTitle:"Nothing to check here",
+    statusText:"No factual claim, so the button stays out of the way. Most of the feed is this.",
+    summary:null, who:null, sources:[]
+  },
+  {
+    id:"skin", handle:"@glowconsofi", caption:"mi rutina de noche a los 11 ✨ retinol + ácido",
+    tags:"#skincare #getreadywithme", likes:148000, comments:2240, shares:5100, scrub:47,
+    art:"linear-gradient(155deg,#b4607a 0%,#5c2438 55%,#220d16 100%)",
+    state:"none", posted:"Posted 20 min ago",
+    reach:"Posted, but not recommended yet. Nothing is hidden or held for approval. The video is live on her profile from the second she uploads it. What waits is the push into other people's feeds, until two independent sources are attached.",
+    claim:"Children should use retinol and exfoliating acids as part of a nightly routine.",
+    statusTitle:"Nobody has checked this yet",
+    statusText:"Our pediatrician sees 9 to 12 year olds arriving with irritation and damaged skin barriers from exactly this routine.",
+    summary:null, noSummary:null,
+    who:{pro:0,teach:0,user:0}, sources:[]
+  },
+  {
+    id:"energy", handle:"@estudiaconmigo", caption:"la bebida que me subió la media en 2 semanas ⚡",
+    tags:"#estudio #selectividad #focus", likes:96000, comments:1180, shares:3400, scrub:22,
+    art:"linear-gradient(155deg,#8a6a1e 0%,#3d2e0c 55%,#1a1406 100%)",
+    state:"disputed", posted:"Posted 1d ago",
+    reach:"Reach limited. Sources disagree, so the video is not recommended above unchecked content until the disagreement is resolved.",
+    claim:"A high caffeine energy drink improves memory and academic performance.",
+    statusTitle:"The sources disagree",
+    statusText:"Nine sources. Four contradict the claim, including both from health professionals.",
+    summary:"The sources do not agree. Four of the nine, including both from verified health professionals, say caffeine raises alertness but does not improve memory or grades, and can disrupt sleep in teenagers. The five that support the video are personal experience or the brand's own marketing.",
+    summaryFoot:"Generated from all 9 sources. Shown because the sources conflict.",
+    who:{pro:2,teach:1,user:6},
+    sources:[
+      {t:"Caffeine and cognitive performance in adolescents", host:"aap.org", by:"@dr.sanz.neuro", role:"pro", flag:"against", flagText:"contradicts"},
+      {t:"Bebidas energéticas en menores: informe AESAN", host:"aesan.gob.es", by:"@m.ferrer.enf", role:"pro", flag:"against", flagText:"contradicts"},
+      {t:"Sleep disruption from evening caffeine", host:"sleepfoundation.org", by:"@profe_bio", role:"teach", flag:"against", flagText:"contradicts"},
+      {t:"La marca dice que mejora la concentración", host:"instagram.com", by:"@dani.fit", role:"user", flag:"discount", flagText:"social post, weight 0"},
+      {t:"Me funcionó a mí en los exámenes", host:"tiktok.com", by:"@sarayy", role:"user", flag:"discount", flagText:"social post, weight 0"}
+    ],
+    extra:"and 4 more"
+  },
+  {
+    id:"psy", handle:"@dra.rivas.psiquiatra", caption:"Qué pasa de verdad en un ataque de ansiedad (1/2)",
+    tags:"#ansiedad #saludmental", likes:36000, comments:640, shares:2100, scrub:58,
+    art:"linear-gradient(155deg,#27349b 0%,#151f6b 55%,#080c2a 100%)",
+    state:"strong", posted:"Posted 3d ago",
+    reach:"Recommended first. 87 sources, 12 from verified health professionals, none contradicting. This video now reaches further than it did on likes alone.",
+    claim:"A panic attack peaks within about ten minutes and is not dangerous in itself.",
+    statusTitle:"Backed by 87 sources",
+    statusText:"Twelve from verified health professionals. None contradicts the claim.",
+    summary:"All 87 sources agree with the video. A panic attack builds fast, peaks within roughly ten minutes and passes; it feels dangerous but is not. Breathing slowly and naming what is happening shortens it. Three sources add that a first attack should still be seen by a doctor, to rule out other causes.",
+    summaryFoot:"Generated from all 87 sources. Read this instead of opening 87 links.",
+    who:{pro:12,teach:9,user:66},
+    sources:[
+      {t:"Guía de práctica clínica sobre trastornos de ansiedad", host:"sanidad.gob.es", by:"@dra.rivas.psiquiatra", role:"pro"},
+      {t:"Panic disorder: symptoms and treatment", host:"nhs.uk", by:"@c.mendez.psi", role:"pro"},
+      {t:"Anxiety disorders fact sheet", host:"who.int", by:"@profe_orientacion", role:"teach"},
+      {t:"Lo explicaron igual en clase de orientación", host:"apuntes.edu", by:"@ines_4esoB", role:"user"}
+    ],
+    extra:"and 83 more"
+  }
+];
+
+var ORDER_OFF = ["adhd","dog","skin","energy","psy"];
+var ORDER_ON  = ["psy","energy","dog","skin","adhd"];
+
+var STEPS = [
+  { t:"The feed as it is today", shield:false, go:"adhd" },
+  { t:"A check next to like and comment", shield:true, go:"psy", pulse:true },
+  { t:"The summary, not 87 links", shield:true, go:"psy", open:true },
+  { t:"How a source gets checked", shield:true, go:"psy", how:true },
+  { t:"When the sources disagree", shield:true, go:"energy", open:true },
+  { t:"Posted, but not recommended", shield:true, go:"skin", open:true },
+  { t:"Adding a source, and why anyone would", shield:true, go:"skin", open:true, add:true },
+  { t:"Verified first", shield:true, go:"psy", reorder:true }
+];
+
+var byId = {};
+VIDEOS.forEach(function(v){ byId[v.id] = v; });
+
+var phoneEl = document.querySelector(".phone");
+var feedEl  = document.getElementById("feed");
+var sheetEl = document.getElementById("sheet");
+var scrimEl = document.getElementById("scrim");
+var bodyEl  = document.getElementById("sheetBody");
+var titleEl = document.getElementById("sheetTitle");
+var toastEl = document.getElementById("toast");
+var swEl    = document.getElementById("sw");
+var swSub   = document.getElementById("swSub");
+var chipEl  = document.getElementById("shieldChip");
+var stepNEl = document.getElementById("stepN");
+var stepTEl = document.getElementById("stepT");
+var dotsEl  = document.getElementById("dots");
+var prevEl  = document.getElementById("prev");
+var nextEl  = document.getElementById("next");
+
+var shieldOn = false;
+var step = 0;
+var added = {};
+var myCount = 12;
+var toastTimer = null, addTick = null, addStart = 0;
+var sheetFor = null;
+
+function fmt(n){ return n >= 1000 ? Math.round(n/1000) + "k" : String(n); }
+function countOf(v){
+  var base = v.id === "psy" ? 87 : v.id === "energy" ? 9 : v.sources.length;
+  return base + (added[v.id] || 0);
+}
+function stateOf(v){
+  if(v.state === "na") return "na";
+  if(countOf(v) === 0) return "none";
+  return v.state === "none" ? "weak" : v.state;
+}
+function pillLabel(v){
+  var s = stateOf(v), c = countOf(v);
+  if(s === "na") return "No claim to check";
+  if(s === "none") return "No sources yet &middot; reach limited";
+  if(s === "disputed") return c + " sources, they disagree";
+  if(s === "weak") return c + " sources, none professional";
+  return c + " sources &middot; read the summary";
+}
+
+var HEART='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.8-9.4-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.4 12c-1.9 4.2-9.4 9-9.4 9z"/></svg>';
+var CHAT ='<svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>';
+var SHARE='<svg viewBox="0 0 24 24"><path d="M3 12l18-8-5 18-4-7-9-3z"/></svg>';
+var TICK ='<svg viewBox="0 0 16 16"><path d="M2 8.4l4 4L14 3.6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var SPARK='<svg viewBox="0 0 16 16"><path d="M8 0l1.6 4.8L14.4 6.4 9.6 8 8 12.8 6.4 8 1.6 6.4 6.4 4.8z"/></svg>';
+var MINI ='<svg viewBox="0 0 16 16"><path d="M2 8.4l4 4L14 3.6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* On-screen text for each post, laid over the clip. */
+var TITLES = {
+  adhd: "6 señales de TDAH",
+  dog: "espera al final 😭",
+  skin: "mi rutina de noche",
+  energy: "2 semanas tomándolo",
+  psy: "Qué pasa en un ataque de ansiedad"
+};
+
+/* Graphics layered over each clip: symptom cards, product steps, the grade chart, the panic curve. */
+var SCENES = {
+  adhd: (function(){
+    var lines = ["1 &middot; Pierdes las llaves a diario",
+                 "2 &middot; Hablas demasiado rápido",
+                 "3 &middot; Tu cuarto es un caos",
+                 "4 &middot; Te aburres en 5 minutos",
+                 "5 &middot; Interrumpes sin querer",
+                 "6 &middot; Lo dejas todo para mañana"];
+    var tops = [230,274,318,362,406,450], h = "";
+    for(var i = 0; i < 6; i++){
+      h += '<div class="card" style="top:' + tops[i] + 'px;animation-delay:' + (i * 0.7) + 's">' + lines[i] + '</div>';
+    }
+    return '<div class="sc sc-adhd">' + h + '<div class="big">¿TE SUENA?</div></div>';
+  })(),
+
+  dog: '<div class="sc sc-dog"></div>',
+
+  skin: (function(){
+    var names = ["limpiador", "ácido glicólico", "retinol 0,3%", "niacinamida", "crema de noche"];
+    var n = "";
+    for(var i = 0; i < 5; i++){
+      n += '<span style="animation-delay:' + (i * 2.2) + 's">' + names[i] + '</span>';
+    }
+    return '<div class="sc sc-skin">' +
+      '<div class="stepName">' + n + '</div>' +
+      '<div class="step">5 PASOS, TODAS LAS NOCHES</div></div>';
+  })(),
+
+  energy: '<div class="sc sc-energy">' +
+    '<div class="chart">' +
+      '<div class="barc"><div class="bb a"></div><div class="bl">6,2</div></div>' +
+      '<div class="barc"><div class="bb b"></div><div class="bl">8,7</div></div>' +
+    '</div></div>',
+
+  psy: '<div class="sc sc-psy">' +
+    '<div class="peak">pico ~10 min</div>' +
+    '<svg class="curve" viewBox="0 0 240 88" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="cline" d="M4 80 C 28 78, 46 20, 74 11 C 102 2, 116 28, 148 50 C 180 70, 208 78, 236 82" ' +
+      'fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+    '</svg>' +
+    '<div class="axis"><span>empieza</span><span>pico</span><span>pasa</span></div></div>'
+};
+
+function renderFeed(){
+  var order = shieldOn ? ORDER_ON : ORDER_OFF;
+  feedEl.innerHTML = "";
+  order.forEach(function(id){
+    var v = byId[id], s = stateOf(v);
+    var d = document.createElement("div");
+    d.className = "slide"; d.dataset.id = v.id;
+    d.innerHTML =
+      '<div class="art" style="background:' + v.art + '"></div>' +
+      '<video class="vid" src="vid/' + v.id + '.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>' +
+      '<div class="shade"></div>' + (SCENES[v.id] || "") +
+      '<div class="scTitle">' + (TITLES[v.id] || "") + '</div>' +
+      (shieldOn ? '<button class="pill is-' + s + '" data-act="open" data-id="' + v.id + '"><span class="dot"></span><span>' + pillLabel(v) + '</span></button>' : "") +
+      '<div class="rail">' +
+        '<div class="railBtn"><span class="ico">' + HEART + '</span>' + fmt(v.likes) + '</div>' +
+        '<div class="railBtn"><span class="ico">' + CHAT + '</span>' + fmt(v.comments) + '</div>' +
+        '<div class="railBtn"><span class="ico">' + SHARE + '</span>' + fmt(v.shares) + '</div>' +
+        (shieldOn ? '<button class="railBtn verify is-' + s + '" data-act="open" data-id="' + v.id + '" aria-label="Verify"><span class="ico">' + TICK + '</span>' + (s === "na" ? "&ndash;" : fmt(countOf(v))) + '</button>' : "") +
+      '</div>' +
+      '<div class="caption"><div class="handle">' + v.handle + '</div><div class="capText">' + v.caption + '</div><div class="tags">' + v.tags + '</div></div>' +
+      '<div class="scrub"><i style="width:' + v.scrub + '%"></i></div>';
+    feedEl.appendChild(d);
+  });
+  markLive();
+}
+/* Only the post on screen plays. Keeps five clips and five overlays cheap. */
+function markLive(){
+  var h = feedEl.clientHeight || 1;
+  var i = Math.round(feedEl.scrollTop / h);
+  Array.prototype.forEach.call(feedEl.children, function(el, j){
+    var on = j === i;
+    el.classList.toggle("live", on);
+    var vid = el.querySelector("video");
+    if(!vid) return;
+    vid.muted = true;
+    if(on){
+      var p = vid.play();
+      if(p && p.catch) p.catch(function(){});
+    } else {
+      vid.pause();
+    }
+  });
+}
+feedEl.addEventListener("scroll", markLive, { passive:true });
+
+/* The scenes are laid out for a 400px-wide phone, so scale them to the real one. */
+function scaleScenes(){
+  var w = phoneEl.getBoundingClientRect().width;
+  if(w > 0) phoneEl.style.setProperty("--k", (w / 400).toFixed(4));
+}
+window.addEventListener("resize", scaleScenes);
+if(window.ResizeObserver) new ResizeObserver(scaleScenes).observe(phoneEl);
+function visibleId(){
+  var h = feedEl.clientHeight || 1;
+  var sl = feedEl.querySelectorAll(".slide");
+  var i = Math.round(feedEl.scrollTop / h);
+  return sl[i] ? sl[i].dataset.id : null;
+}
+function goTo(id){
+  var el = feedEl.querySelector('[data-id="' + id + '"]');
+  if(el) feedEl.scrollTop = el.offsetTop;
+  markLive();
+}
+function toast(msg, ms){
+  toastEl.innerHTML = msg;
+  toastEl.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, ms || 4600);
+}
+
+/* ---------- sheets ---------- */
+function roleBadge(r){ return r === "pro" ? '<span class="badge pro">health pro</span>' : r === "teach" ? '<span class="badge teach">teacher</span>' : '<span class="badge user">user</span>'; }
+function roleInit(r){ return r === "pro" ? "MD" : r === "teach" ? "PR" : "U"; }
+
+function openSheet(id, mode){
+  var v = byId[id];
+  sheetFor = id;
+  titleEl.textContent = mode === "how" ? "How a source gets checked" : mode === "me" ? "Your shield" : v ? v.handle : "";
+  bodyEl.innerHTML = mode === "how" ? howHtml() : mode === "me" ? meHtml() : videoHtml(v, mode === "add");
+  sheetEl.classList.add("open"); scrimEl.classList.add("open"); bodyEl.scrollTop = 0;
+  if(mode === "add") startTimer();
+}
+function closeSheet(){ sheetEl.classList.remove("open"); scrimEl.classList.remove("open"); sheetFor = null; stopTimer(); }
+
+function videoHtml(v, addMode){
+  var s = stateOf(v), h = "";
+  h += '<div class="status ' + s + '"><span class="vi">' + (s === "strong" ? "&#10003;" : s === "none" || s === "na" ? "?" : "!") +
+       '</span><span><b>' + v.statusTitle + '</b>' + v.statusText + '</span></div>';
+
+  if(addMode){
+    h += '<div class="addForm">' +
+      '<div><label for="srcUrl">Link that backs or contradicts this</label><input id="srcUrl" type="url" placeholder="https://" autocomplete="off"></div>' +
+      '<div><label for="srcStance">What does it say</label><select id="srcStance"><option>It backs the claim</option><option>It contradicts the claim</option></select></div>' +
+      '<div class="timer"><span>Time on this screen</span><span id="clock">0.0s</span></div>' +
+      '<button class="btn" data-act="submit" data-id="' + v.id + '">Attach source</button>' +
+      '<button class="btn ghost" data-act="back" data-id="' + v.id + '">Back</button>' +
+      '<p class="note">Every attached link is run through the same three checks before it counts. Tap <b>How a source gets checked</b> on the previous screen to see them.</p>' +
+      '</div>';
+    return h;
+  }
+
+  if(added[v.id]){
+    h += '<div class="reward"><h4>Accepted. You are the first to check this one.</h4>' +
+      '<p>Everyone who opens this video from now on sees your source. If it turns out to be wrong, it is removed and your streak resets.</p>' +
+      '<div class="rstats">' +
+        '<div class="rstat"><div class="n">' + myCount + '</div><div class="l">sources accepted</div></div>' +
+        '<div class="rstat"><div class="n">7</div><div class="l">day streak</div></div>' +
+        '<div class="rstat"><div class="n">1,240</div><div class="l">people reached</div></div>' +
+      '</div></div>';
+  }
+
+  if(v.summary){
+    h += '<div class="sum"><div class="lab">' + SPARK + 'Summary of the sources</div><p>' + v.summary + '</p>' +
+         '<div class="foot">' + v.summaryFoot + '</div></div>';
+  } else if(v.noSummary){
+    h += '<p class="note">' + v.noSummary + '</p>';
+  }
+
+  if(v.claim) h += '<div class="claimBox"><div class="lab">The claim being checked</div><p>' + v.claim + '</p></div>';
+
+  h += '<div class="claimBox"><div class="lab">' + v.posted + '</div><p style="font-size:12.5px;color:var(--ink-soft);line-height:1.45">' + v.reach + '</p></div>';
+
+  if(v.who && (v.who.pro + v.who.teach + v.who.user) > 0){
+    h += '<div><div class="lab">Who backed it</div><div class="who">' +
+      '<span class="whoChip pro"><span class="n">' + v.who.pro + '</span>health pros</span>' +
+      '<span class="whoChip teach"><span class="n">' + v.who.teach + '</span>teachers</span>' +
+      '<span class="whoChip user"><span class="n">' + v.who.user + '</span>users</span>' +
+      '</div></div>';
+  }
+
+  if(v.sources.length){
+    h += '<div class="srcList">';
+    v.sources.forEach(function(x){
+      h += '<div class="src"><span class="av ' + x.role + '">' + roleInit(x.role) + '</span><div class="b">' +
+        '<div class="t">' + x.t + '</div><div class="m">' + x.host + ' &middot; ' + x.by + ' ' + roleBadge(x.role) +
+        (x.flag ? ' <span class="badge ' + x.flag + '">' + x.flagText + '</span>' : ' <span class="badge ok">checked</span>') +
+        '</div></div></div>';
+    });
+    if(added[v.id]) h += '<div class="src"><span class="av user">T&uacute;</span><div class="b"><div class="t">Your source</div><div class="m">added just now <span class="badge ok">checked</span></div></div></div>';
+    h += '</div>';
+    if(v.extra) h += '<p class="note">' + v.extra + '</p>';
+  } else if(stateOf(v) !== "na"){
+    h += '<p class="note">Be the first. If you know where this comes from, attach it and everyone who opens this video after you will see it.</p>';
+  }
+
+  if(stateOf(v) !== "na"){
+    h += '<button class="btn" data-act="add" data-id="' + v.id + '">Add a source</button>';
+    h += '<button class="btn ghost" data-act="how">How a source gets checked</button>';
+  }
+  return h;
+}
+
+function howHtml(){
+  return '' +
+  '<div class="sect"><h4>Before anyone taps anything</h4><ol class="ol">' +
+    '<li>A language model reads the caption, the on-screen text and the audio, and decides whether the video makes a claim that can be checked about health, money or news. Most videos do not. The dog video never gets a Verify button.</li>' +
+    '<li>If it does, the video <b>posts immediately</b>. Nothing is held for approval and nothing is hidden. What waits is the recommendation boost, until two independent sources are attached.</li>' +
+  '</ol></div>' +
+  '<div class="sect"><h4>When someone attaches a link</h4>' +
+    '<div class="check"><span class="k">' + MINI + '</span><span>The link resolves and the page still exists.</span></div>' +
+    '<div class="check"><span class="k">' + MINI + '</span><span>The same model reads the page and confirms it actually mentions the claim, rather than the topic in general.</span></div>' +
+    '<div class="check x"><span class="k">&times;</span><span>The domain is not itself a social platform. A TikTok backing a TikTok is attached and visible, but weighted at zero.</span></div>' +
+    '<div class="check x"><span class="k">&times;</span><span>The same link pasted by many accounts counts once.</span></div>' +
+  '</div>' +
+  '<div class="sect"><h4>Who counts as a professional</h4>' +
+    '<p class="note">Doctors, nurses and psychologists verify once with their <b>colegio profesional</b> number, the same registry patients can already search. Teachers verify through their school. Everyone else counts as a general user, which is not nothing: 66 of the 87 sources on the psychiatrist\'s video came from general users and all of them held up.</p>' +
+  '</div>' +
+  '<div class="sect"><h4>What a brigade cannot do</h4>' +
+    '<p class="note">512 accounts backing a false claim in one hour produces a raw count of 512 and a weighted score of 2, because nearly all of them were created that week and pasted the same two links. The count people see is the weighted one.</p>' +
+  '</div>' +
+  '<div class="warnBox"><b>What we have not solved.</b> The model gets claims wrong, and whoever sets these weights is making editorial decisions. Who that should be, and who audits it, is still an open question for us.</div>';
+}
+
+function meHtml(){
+  return '' +
+  '<div class="reward"><h4>12 sources accepted</h4>' +
+    '<p>Nobody checks videos for fun. The reason this works is the one your friends already act on: you saw something wrong and you stopped it reaching them.</p>' +
+    '<div class="rstats">' +
+      '<div class="rstat"><div class="n">7</div><div class="l">day streak</div></div>' +
+      '<div class="rstat"><div class="n">3</div><div class="l">friends protected</div></div>' +
+      '<div class="rstat"><div class="n">9.4k</div><div class="l">people reached</div></div>' +
+    '</div></div>' +
+  '<div class="sect"><h4>How we get people to use it</h4>' +
+    '<div class="check"><span class="k">' + MINI + '</span><span><b>Show the reach.</b> After a source is accepted you are told how many people saw the video with your check on it. That number is the reward, not points.</span></div>' +
+    '<div class="check"><span class="k">' + MINI + '</span><span><b>Make it social.</b> "3 friends saw a video you checked this week." Our own research found teens verify to protect people they know, not to be right.</span></div>' +
+    '<div class="check"><span class="k">' + MINI + '</span><span><b>Keep the cost near zero.</b> One tap to read, one paste to add. If it takes longer than ten seconds nobody does it, and the timer in the add screen is there to hold us to that.</span></div>' +
+    '<div class="check x"><span class="k">&times;</span><span><b>No prizes, no leaderboard of strangers.</b> Paid or ranked verification is exactly what a brigade would farm.</span></div>' +
+  '</div>' +
+  '<div class="sect"><h4>Creators are not punished</h4>' +
+    '<p class="note">A creator whose video gets checked is not demoted, demonetised or labelled false. A backed video is pushed further than it would have gone on likes alone, so for anyone posting something true, this is reach they did not have. That is also the argument we make to the platform.</p>' +
+  '</div>';
+}
+
+function startTimer(){ addStart = Date.now(); stopTimer(); addTick = setInterval(function(){ var c = document.getElementById("clock"); if(c) c.textContent = ((Date.now() - addStart)/1000).toFixed(1) + "s"; }, 100); }
+function stopTimer(){ if(addTick){ clearInterval(addTick); addTick = null; } }
+
+/* ---------- events ---------- */
+feedEl.addEventListener("click", function(e){
+  var b = e.target.closest('[data-act="open"]');
+  if(b) openSheet(b.dataset.id, null);
+});
+scrimEl.addEventListener("click", closeSheet);
+document.getElementById("sheetClose").addEventListener("click", closeSheet);
+chipEl.addEventListener("click", function(){ openSheet(null, "me"); });
+
+bodyEl.addEventListener("click", function(e){
+  var b = e.target.closest("[data-act]");
+  if(!b) return;
+  var a = b.dataset.act;
+  if(a === "add") openSheet(b.dataset.id, "add");
+  else if(a === "back"){ stopTimer(); openSheet(b.dataset.id, null); }
+  else if(a === "how") openSheet(sheetFor, "how");
+  else if(a === "submit"){
+    var secs = ((Date.now() - addStart)/1000).toFixed(1);
+    var url = (document.getElementById("srcUrl") || {}).value || "";
+    stopTimer();
+    added[b.dataset.id] = 1;
+    myCount = 13;
+    chipEl.innerHTML = '<svg viewBox="0 0 16 16"><path d="M8 1l6 2.2v4.3c0 3.6-2.4 6.6-6 7.5-3.6-.9-6-3.9-6-7.5V3.2L8 1z"/></svg>13';
+    renderFeed(); goTo(b.dataset.id); openSheet(b.dataset.id, null);
+    toast("<b>Source accepted in " + secs + " seconds.</b><br>" + (url ? "" : "You left the link empty, which is the behaviour we have to design against. ") + "1,240 people have already seen this video.");
+  }
+});
+
+swEl.addEventListener("click", function(){ setShield(!shieldOn, true); });
+function setShield(on, announce){
+  var was = shieldOn, keep = visibleId();
+  shieldOn = on;
+  swEl.setAttribute("aria-pressed", String(on));
+  swEl.setAttribute("aria-label", on ? "Turn InfoShield off" : "Turn InfoShield on");
+  swSub.textContent = on ? "On: verified videos first" : "Off: the feed as it is today";
+  closeSheet(); renderFeed();
+  if(on && !was && announce){ goTo("psy"); toast("<b>Feed reordered.</b><br>The psychiatrist went from last to first. The ADHD video went to the bottom."); }
+  else if(keep) goTo(keep);
+}
+
+/* ---------- steps ---------- */
+STEPS.forEach(function(s, i){
+  var d = document.createElement("i");
+  d.addEventListener("click", function(){ run(i); });
+  dotsEl.appendChild(d);
+});
+prevEl.addEventListener("click", function(){ if(step > 0) run(step - 1); });
+nextEl.addEventListener("click", function(){ if(step < STEPS.length - 1) run(step + 1); });
+
+function run(i){
+  step = i;
+  var s = STEPS[i];
+  stepNEl.textContent = "Step " + (i + 1) + " of " + STEPS.length;
+  stepTEl.textContent = s.t;
+  prevEl.disabled = i === 0;
+  nextEl.disabled = i === STEPS.length - 1;
+  Array.prototype.forEach.call(dotsEl.children, function(d, j){ d.className = j === i ? "on" : ""; });
+
+  if(s.shield !== shieldOn) setShield(s.shield, false);
+  closeSheet(); goTo(s.go);
+
+  if(s.reorder) toast("<b>Verified first.</b><br>The psychiatrist moved from position 5 to position 1; the ADHD video moved from 1 to 5.");
+  if(s.pulse) setTimeout(function(){ var el = feedEl.querySelector('[data-id="' + s.go + '"] .verify'); if(el) el.classList.add("pulse"); }, 300);
+  if(s.how) setTimeout(function(){ openSheet(s.go, "how"); }, 360);
+  else if(s.open) setTimeout(function(){ openSheet(s.go, s.add ? "add" : null); }, 360);
+}
+
+document.addEventListener("keydown", function(e){
+  if(e.key === "ArrowRight" && step < STEPS.length - 1) run(step + 1);
+  else if(e.key === "ArrowLeft" && step > 0) run(step - 1);
+  else if(e.key === "Escape") closeSheet();
+});
+
+scaleScenes();
+renderFeed();
+run(0);
+})();
+</script>
+
+</body>
+</html>
